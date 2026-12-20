@@ -93,9 +93,6 @@ namespace TAG.Service.DockerRegistry
             this.liveStorageView = new LiveStorageView("/DockerRegistry/live-storage-view");
             Gateway.HttpServer?.Register(this.liveStorageView);
 
-            blobClearSchedule = new Scheduler();
-            CleanSchedule(null);
-
             Database.ObjectDeleted += async (object Sender, ObjectEventArgs args) =>
             {
                 if (args.Object is DockerUser User)
@@ -107,6 +104,9 @@ namespace TAG.Service.DockerRegistry
                 else if (args.Object is DanglingDockerBlob Blob)
                     await Blob.OnDanglingBlobDeleted();
             };
+
+            blobClearSchedule = new Scheduler();
+            blobClearSchedule.Add(System.DateTime.Now, CleanSchedule, null);
 
             Export.RegisterFolders("DockerRegistryBLOBs", "Docker Registry BLOBs", Path.Combine(Gateway.AppDataFolder, "DockerRegistry"));
 

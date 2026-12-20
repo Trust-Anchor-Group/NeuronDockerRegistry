@@ -6,7 +6,7 @@ namespace TAG.Networking.DockerRegistry.Model
 {
     public class WritableStorageHandle : IAsyncDisposable
     {
-        private Waher.Runtime.Threading.Semaphore semaphore;
+        private Waher.Runtime.Threading.Semaphore? semaphore;
         public DockerStorage Storage { get; }
         public WritableStorageHandle(DockerStorage Storage, Waher.Runtime.Threading.Semaphore Semaphore)
         {
@@ -16,8 +16,11 @@ namespace TAG.Networking.DockerRegistry.Model
         public async ValueTask DisposeAsync()
         {
             await Database.Update(Storage);
-            await semaphore?.DisposeAsync();
-            semaphore = null;
+            if (!(semaphore is null))
+            {
+                await semaphore.DisposeAsync();
+                semaphore = null;
+            }
         }
     }
 }

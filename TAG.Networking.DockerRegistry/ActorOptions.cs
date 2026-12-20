@@ -21,7 +21,7 @@ namespace TAG.Networking.DockerRegistry
             options = new ActorOption[0];
         }
 
-        public void SetOption(CaseInsensitiveString Name, object Value)
+        public void SetOption(CaseInsensitiveString Name, object? Value)
         {
             for (int i = 0; i < this.options.Length; i++)
             {
@@ -47,7 +47,7 @@ namespace TAG.Networking.DockerRegistry
             return false;
         }
 
-        public bool TryGetOption(CaseInsensitiveString Name, out object Value)
+        public bool TryGetOption(CaseInsensitiveString Name, out object? Value)
         {
             foreach (ActorOption Option in options)
             {
@@ -62,9 +62,9 @@ namespace TAG.Networking.DockerRegistry
             return false;
         }
 
-        public object TryGetOptionWithDefault(CaseInsensitiveString Name, object Default)
+        public object? TryGetOptionWithDefault(CaseInsensitiveString Name, object? Default)
         {
-            if (TryGetOption(Name, out object Value))
+            if (TryGetOption(Name, out object? Value))
                 return Value;
             return Default;
         }

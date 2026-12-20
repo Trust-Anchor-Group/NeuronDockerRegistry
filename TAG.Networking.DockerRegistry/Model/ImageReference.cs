@@ -18,20 +18,20 @@ namespace TAG.Networking.DockerRegistry.Model
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId { get; set; }
+        public string? ObjectId { get; set; } = null;
         /// <summary>
         /// Name of image.
         /// </summary>
-        public string RepositoryName { get; set; }
+        public string RepositoryName { get; set; } = string.Empty;
 
         /// <summary>
         /// Image Tag.
         /// </summary>
-        public string Tag { get; set; }
+        public string Tag { get; set; } = string.Empty;
 
         /// <summary>
         /// Manifest Digest
         /// </summary>
-        public HashDigest Digest { get; set; }
+        public HashDigest Digest { get; set; } = new HashDigest();
     }
 }

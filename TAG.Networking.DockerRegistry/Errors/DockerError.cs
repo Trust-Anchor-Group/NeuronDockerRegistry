@@ -30,7 +30,7 @@
 		/// <param name="ErrorCode">Error code.</param>
 		/// <param name="Message">Error Message.</param>
 		/// <param name="Detail">Context-specific details.</param>
-		public DockerError(DockerErrorCode ErrorCode, string Message, object Detail)
+		public DockerError(DockerErrorCode ErrorCode, string Message, object? Detail)
 		{
 			this.Code = ErrorCode;
 			this.Message = Message;
@@ -50,6 +50,6 @@
 		/// <summary>
 		/// Details (context specific).
 		/// </summary>
-		public object Detail { get; set; }
+		public object? Detail { get; set; }
 	}
 }

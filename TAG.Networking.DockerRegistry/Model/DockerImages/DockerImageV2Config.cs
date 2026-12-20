@@ -4,11 +4,11 @@ namespace TAG.Networking.DockerRegistry.Model.DockerImages
 {
 	public class DockerImageV2Config : IImageConfig
 	{
-		public string MediaType { get; set; }
+		public string MediaType { get; set; } = string.Empty;
 
 		public long Size { get; set; }
 
-		public HashDigest Digest { get; set; }
+		public HashDigest Digest { get; set; } = new HashDigest();
 
 		public DockerImageV2Config()
 		{

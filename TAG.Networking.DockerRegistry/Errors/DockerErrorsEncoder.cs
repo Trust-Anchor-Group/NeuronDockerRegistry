@@ -73,11 +73,11 @@ namespace TAG.Networking.DockerRegistry.Errors
 						throw new ArgumentException("Object not a Docker error.", nameof(Object));
 				}
 
-				List<Dictionary<string, object>> EncodedErrors = new List<Dictionary<string, object>>();
+				List<Dictionary<string, object?>> EncodedErrors = new List<Dictionary<string, object?>>();
 
 				foreach (DockerError Error in Errors.Errors)
 				{
-					EncodedErrors.Add(new Dictionary<string, object>()
+					EncodedErrors.Add(new Dictionary<string, object?>()
 				{
 					{ "code", Error.Code },
 					{ "message", Error.Message },
@@ -109,13 +109,13 @@ namespace TAG.Networking.DockerRegistry.Errors
 		/// <param name="FileExtension"></param>
 		/// <param name="ContentType"></param>
 		/// <returns></returns>
-		public bool TryGetContentType(string FileExtension, out string ContentType)
+		public bool TryGetContentType(string FileExtension, out string? ContentType)
 		{
 			ContentType = null;
 			return false;
 		}
 
-		public bool TryGetFileExtension(string ContentType, out string FileExtension)
+		public bool TryGetFileExtension(string ContentType, out string? FileExtension)
 		{
 			FileExtension = null;
 			return false;

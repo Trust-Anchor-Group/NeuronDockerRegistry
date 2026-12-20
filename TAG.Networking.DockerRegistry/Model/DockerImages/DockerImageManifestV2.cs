@@ -10,10 +10,10 @@ namespace TAG.Networking.DockerRegistry.Model.DockerImages
         public const string MediaTypeValue = "application/vnd.docker.distribution.manifest.v2+json";
         public int SchemaVersion => SchemaVersionValue;
         public string MediaType => MediaTypeValue;
-        public DockerImageV2Config Config { get; set; }
-        public DockerImageV2Layer[] Layers { get; set; }
+        public DockerImageV2Config Config { get; set; } = new DockerImageV2Config();
+        public DockerImageV2Layer[] Layers { get; set; } = new DockerImageV2Layer[0];
 
-        private byte[] raw;
+        private byte[] raw = new byte[0];
         public byte[] Raw
         {
             get { return this.raw; }
@@ -24,7 +24,7 @@ namespace TAG.Networking.DockerRegistry.Model.DockerImages
             }
         }
 
-        private HashDigest digest;
+        private HashDigest? digest;
 
         public HashDigest Digest
         {

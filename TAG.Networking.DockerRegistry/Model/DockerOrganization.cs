@@ -20,7 +20,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// <summary>
         /// The username of the broker account
         /// </summary>
-		public CaseInsensitiveString OrganizationName { get; set; }
+		public CaseInsensitiveString OrganizationName { get; set; } = CaseInsensitiveString.Empty;
 
         // TODO: Fine grain permissions
         public async Task<bool> IsAuthorized(IUser User, string Privilege)
@@ -29,7 +29,7 @@ namespace TAG.Networking.DockerRegistry.Model
             if (User.HasPrivilege(DashboardPrivileges.Admin))
                 return true;
 
-            CaseInsensitiveString Org = await DashboardPrivileges.GetUsersOrganizationName(User);
+            CaseInsensitiveString? Org = await DashboardPrivileges.GetUsersOrganizationName(User);
 
             if (OrganizationName == Org && User.HasPrivilege(Privilege))
                 return true;

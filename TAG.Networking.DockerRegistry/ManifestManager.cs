@@ -20,106 +20,140 @@ namespace TAG.Networking.DockerRegistry
 
         public async Task<IManifest?> FindManifest(string RepositoryName, string Tag)
         {
-            using Semaphore Semaphore = await RegistrySemaphores.BeginRead(RepositoryName, Tag);
-            ImageReference? ImageReference = await Database.FindFirstIgnoreRest<ImageReference>(new FilterAnd(
-                new FilterFieldEqualTo(nameof(ImageReference.RepositoryName), RepositoryName),
-                new FilterFieldEqualTo(nameof(ImageReference.Tag), Tag)));
+            Semaphore Semaphore = await RegistrySemaphores.BeginRead(RepositoryName, Tag);
+            try
+            {
+                ImageReference? ImageReference = await Database.FindFirstIgnoreRest<ImageReference>(new FilterAnd(
+                    new FilterFieldEqualTo(nameof(ImageReference.RepositoryName), RepositoryName),
+                    new FilterFieldEqualTo(nameof(ImageReference.Tag), Tag)));
 
-            if (ImageReference is null)
-                return null;
+                if (ImageReference is null)
+                    return null;
 
-            return await this.FindManifest(ImageReference.Digest);
+                return await this.FindManifest(ImageReference.Digest);
+            }
+            finally
+            {
+                await Semaphore.DisposeAsync();
+            }
         }
 
         public async Task<IManifest?> FindManifest(HashDigest Digest)
         {
-            using Semaphore Semaphore = await RegistrySemaphores.BeginRead(Digest);
-            DockerManifest? Manifest = await Database.FindFirstIgnoreRest<DockerManifest>(new FilterAnd(
-                new FilterFieldEqualTo(nameof(DockerManifest.Digest), Digest)
-            ));
+            Semaphore Semaphore = await RegistrySemaphores.BeginRead(Digest);
+            try
+            {
+                DockerManifest? Manifest = await Database.FindFirstIgnoreRest<DockerManifest>(new FilterAnd(
+                    new FilterFieldEqualTo(nameof(DockerManifest.Digest), Digest)
+                ));
 
-            return Manifest?.Manifest;
+                return Manifest?.Manifest;
+            }
+            finally
+            {
+                await Semaphore.DisposeAsync();
+            }
         }
 
         public async Task CreateManifestTag(HashDigest ManifestDigest, string Repository, string Tag, WritableStorageHandle StorageWriter)
         {
-            using Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Repository, Tag);
-            ImageReference? ExistingReference = await this.FindImageReference(Repository, Tag);
-
-            if (!(ExistingReference is null))
+            Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Repository, Tag);
+            try
             {
-                if (ExistingReference.Digest == ManifestDigest)
-                    return;
+                ImageReference? ExistingReference = await this.FindImageReference(Repository, Tag);
 
-                await this.DeleteImageReferenceLocked(ExistingReference, StorageWriter);
+                if (!(ExistingReference is null))
+                {
+                    if (ExistingReference.Digest == ManifestDigest)
+                        return;
+
+                    await this.DeleteImageReferenceLocked(ExistingReference, StorageWriter);
+                }
+
+                ImageReference ImageReference = new ImageReference()
+                {
+                    Digest = ManifestDigest,
+                    RepositoryName = Repository,
+                    Tag = Tag,
+                };
+
+                await this.IncrementReference(ManifestDigest);
+
+                await Database.Insert(ImageReference);
             }
-
-            ImageReference ImageReference = new ImageReference()
+            finally
             {
-                Digest = ManifestDigest,
-                RepositoryName = Repository,
-                Tag = Tag,
-            };
-
-            await this.IncrementReference(ManifestDigest);
-
-            await Database.Insert(ImageReference);
+                await Semaphore.DisposeAsync();
+            }
         }
 
         public async Task<bool> DeleteImageReference(string RepositoryName, string Tag, WritableStorageHandle StorageWriter)
         {
-            using Semaphore RepositorySemaphore = await RegistrySemaphores.BeginWrite(RepositoryName, Tag);
-            ImageReference? ImageReference = await this.FindImageReference(RepositoryName, Tag);
+            Semaphore RepositorySemaphore = await RegistrySemaphores.BeginWrite(RepositoryName, Tag);
+            try
+            {
+                ImageReference? ImageReference = await this.FindImageReference(RepositoryName, Tag);
 
-            if (ImageReference is null)
-                return false;
+                if (ImageReference is null)
+                    return false;
 
-            await this.DeleteImageReferenceLocked(ImageReference, StorageWriter);
+                await this.DeleteImageReferenceLocked(ImageReference, StorageWriter);
 
-            return true;
+                return true;
+            }
+            finally
+            {
+                await RepositorySemaphore.DisposeAsync();
+            }
         }
 
         public async Task<bool> TryCreateManifest(IManifest Manifest, Guid Owner, WritableStorageHandle StorageWriter)
         {
-            using Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Manifest.Digest);
-
-            if (!(await this.GetStoredManifest(Manifest.Digest) is null))
-                return true;
-
-            HashDigest[] References = this.GetReferences(Manifest);
-
-            if (!await StorageWriter.Storage.TryIncrementReferences(References))
-                return false;
-
-            List<HashDigest> IncrementedReferences = new List<HashDigest>();
-
+            Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Manifest.Digest);
             try
             {
-                foreach (HashDigest Digest in References)
+                if (!(await this.GetStoredManifest(Manifest.Digest) is null))
+                    return true;
+
+                HashDigest[] References = this.GetReferences(Manifest);
+
+                if (!await StorageWriter.Storage.TryIncrementReferences(References))
+                    return false;
+
+                List<HashDigest> IncrementedReferences = new List<HashDigest>();
+
+                try
                 {
-                    await this.IncrementReference(Digest);
-                    IncrementedReferences.Add(Digest);
+                    foreach (HashDigest Digest in References)
+                    {
+                        await this.IncrementReference(Digest);
+                        IncrementedReferences.Add(Digest);
+                    }
+
+                    DockerManifest Stored = new DockerManifest()
+                    {
+                        Digest = Manifest.Digest,
+                        Manifest = Manifest,
+                        ReferenceCount = 0
+                    };
+
+                    foreach (HashDigest Digest in References)
+                        await this.DeleteDanglingBlobs(Digest, Owner);
+
+
+                    await Database.Insert(Stored);
+                    return true;
                 }
-
-                DockerManifest Stored = new DockerManifest()
+                catch
                 {
-                    Digest = Manifest.Digest,
-                    Manifest = Manifest,
-                    ReferenceCount = 0
-                };
-
-                foreach (HashDigest Digest in References)
-                    await this.DeleteDanglingBlobs(Digest, Owner);
-
-
-                await Database.Insert(Stored);
-                return true;
+                    await StorageWriter.Storage.DecrementReferences(References);
+                    await Task.WhenAll(IncrementedReferences.Select(Digest => this.DecrementReference(Digest, StorageWriter)));
+                    throw;
+                }
             }
-            catch
+            finally
             {
-                await StorageWriter.Storage.DecrementReferences(References);
-                await Task.WhenAll(IncrementedReferences.Select(Digest => this.DecrementReference(Digest, StorageWriter)));
-                throw;
+                await Semaphore.DisposeAsync();
             }
         }
 
@@ -136,17 +170,23 @@ namespace TAG.Networking.DockerRegistry
                 await this.DeleteImageReference(ImageReference.RepositoryName, ImageReference.Tag, StorageWriter);
             }
 
-            using Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Digest);
+            Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Digest);
+            try
+            {
+                DockerManifest? Manifest = await this.GetStoredManifest(Digest);
 
-            DockerManifest? Manifest = await this.GetStoredManifest(Digest);
+                if (Manifest is null)
+                    return;
 
-            if (Manifest is null)
-                return;
+                if (Manifest.HasReferences)
+                    return;
 
-            if (Manifest.HasReferences)
-                return;
-
-            await this.DeleteManifestLocked(Manifest, StorageWriter);
+                await this.DeleteManifestLocked(Manifest, StorageWriter);
+            }
+            finally
+            {
+                await Semaphore.DisposeAsync();
+            }
         }
 
         private async Task DeleteManifestLocked(DockerManifest Manifest, WritableStorageHandle StorageWriter)
@@ -190,14 +230,28 @@ namespace TAG.Networking.DockerRegistry
 
         private async Task ChangeReference(HashDigest Digest, int Count)
         {
-            using Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Digest);
-            await this.ChangeReferenceLocked(Digest, Count, null);
+            Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Digest);
+            try
+            {
+                await this.ChangeReferenceLocked(Digest, Count, null);
+            }
+            finally
+            {
+                await Semaphore.DisposeAsync();
+            }
         }
 
         private async Task ChangeReference(HashDigest Digest, int Count, WritableStorageHandle StorageWriter)
         {
-            using Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Digest);
-            await this.ChangeReferenceLocked(Digest, Count, StorageWriter);
+            Semaphore Semaphore = await RegistrySemaphores.BeginWrite(Digest);
+            try
+            {
+                await this.ChangeReferenceLocked(Digest, Count, StorageWriter);
+            }
+            finally
+            {
+                await Semaphore.DisposeAsync();
+            }
         }
 
         private async Task ChangeReferenceLocked(HashDigest Digest, int Count, WritableStorageHandle? StorageWriter)
@@ -251,7 +305,7 @@ namespace TAG.Networking.DockerRegistry
             await this.ChangeReference(Digest, 1);
         }
 
-        private HashDigest[] GetReferences(IManifest Manifest)
+        private HashDigest[] GetReferences(IManifest? Manifest)
         {
             if (Manifest is IImageManifest ImageManifest)
                 return this.GetReferences(ImageManifest);

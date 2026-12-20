@@ -41,11 +41,11 @@ namespace TAG.Networking.DockerRegistry.Model.OciImages
 
 		}
 
-		public string Architecture; // required
-		public string OS; // required
-		public string OSVersion; // optional
-		public string[] OSFeatures; // optional
-		public string Variant; // optional
-		public Dictionary<string, string> Features; // optional
+		public string Architecture = string.Empty; // required
+		public string OS = string.Empty; // required
+		public string? OSVersion; // optional
+		public string[]? OSFeatures; // optional
+		public string? Variant; // optional
+		public Dictionary<string, string>? Features; // optional
 	}
 }

@@ -16,16 +16,16 @@ namespace TAG.Networking.DockerRegistry.Model
         public static readonly string All = "DockerRegistry";
         public static readonly string Admin = "Administrator";
 
-        public static async Task<CaseInsensitiveString> GetUsersOrganizationName(IUser User)
+        public static Task<CaseInsensitiveString?> GetUsersOrganizationName(IUser User)
         {
             if (User is ILegalIdentityUser LegalIdUser)
             {
                 ILegalIdentityProperty Property = Array.Find(LegalIdUser.LegalIdentity.Properties, p => p.Name == "ORGNAME");
                 if (!(Property is null))
-                    return Property.Value;
+                    return Task.FromResult<CaseInsensitiveString?>(Property.Value);
             }
             
-            return null;
+            return Task.FromResult<CaseInsensitiveString?>(null);
         }
     }
 

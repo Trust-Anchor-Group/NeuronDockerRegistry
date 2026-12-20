@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -9,7 +10,7 @@ namespace TAG.Networking.DockerRegistry.Model
 	public class HashDigest : IComparable
 	{
 		public HashFunction HashFunction;
-		public byte[] Hash;
+		public byte[] Hash = new byte[0];
 
 		public HashDigest()
 		{
@@ -33,7 +34,7 @@ namespace TAG.Networking.DockerRegistry.Model
 			this.Hash = Hashes.ComputeHash(Function, data);
 		}
 
-		public static bool TryParseDigest(string s, out HashDigest Digest)
+		public static bool TryParseDigest(string? s, [NotNullWhen(true)] out HashDigest? Digest)
 		{
 			if (string.IsNullOrEmpty(s))
 			{
@@ -70,7 +71,7 @@ namespace TAG.Networking.DockerRegistry.Model
 		{
 			if (obj is HashDigest D)
 			{
-				return this.Hash.Equals(D.Hash);
+				return this.Equals(D);
 			}
 			else
 				return false;
@@ -110,7 +111,7 @@ namespace TAG.Networking.DockerRegistry.Model
 
 		public override string ToString()
 		{
-			if (Hash == null)
+			if (Hash is null || Hash.Length == 0)
 				return "";
 			return HashFunction.ToString().ToLower() + ":" + Hashes.BinaryToString(Hash);
 		}

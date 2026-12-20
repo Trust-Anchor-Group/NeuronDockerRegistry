@@ -18,7 +18,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId { get; set; }
+        public string? ObjectId { get; set; } = null;
 
         /// <summary>
         /// Actor Guid
@@ -28,7 +28,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// <summary>
         /// Blob reference counters
         /// </summary>
-        public DigestReferenceCounter[] BlobCounter { get; set; }
+        public DigestReferenceCounter[] BlobCounter { get; set; } = new DigestReferenceCounter[0];
 
         /// <summary>
         /// Max amount unique blob data in bytes
@@ -54,20 +54,20 @@ namespace TAG.Networking.DockerRegistry.Model
             this.MaxStorage = MaxStorage;
         }
 
-        public async Task RegisterDanglingBlob(DanglingDockerBlob blob)
+        public Task RegisterDanglingBlob(DanglingDockerBlob blob)
         {
-            if (!IncrementDigest(blob.Digest))
-                return;
+            if (IncrementDigest(blob.Digest))
+                UsedStorage += blob.Size;
 
-            UsedStorage += blob.Size;
+            return Task.CompletedTask;
         }
 
-        public async Task UnregisterDanglingBlob(DanglingDockerBlob blob)
+        public Task UnregisterDanglingBlob(DanglingDockerBlob blob)
         {
-            if (!DecrementDigest(blob.Digest))
-                return;
+            if (DecrementDigest(blob.Digest))
+                UsedStorage -= blob.Size;
 
-            UsedStorage -= blob.Size;
+            return Task.CompletedTask;
         }
 
         public async Task<bool> TryIncrementReferences(HashDigest[] Digests)

@@ -19,7 +19,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// <summary>
         /// Manifest Digest
         /// </summary>
-        public IManifest Manifest { get; set; }
+        public IManifest? Manifest { get; set; } = null;
 
         public long GetSize()
         {

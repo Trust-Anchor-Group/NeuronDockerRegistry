@@ -13,8 +13,8 @@ namespace TAG.Networking.DockerRegistry
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId { get; set; }
-        public HashDigest Digest { get; set; }
+        public string? ObjectId { get; set; } = null;
+        public HashDigest Digest { get; set; } = new HashDigest();
         public int ReferenceCount { get; set; }
 
         public bool HasReferences => this.ReferenceCount > 0;

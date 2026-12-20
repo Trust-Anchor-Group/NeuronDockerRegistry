@@ -5,13 +5,13 @@ namespace TAG.Networking.DockerRegistry.Model.DockerImages
 {
     public class DockerImageV2Layer : IImageLayer
     {
-        public string MediaType { get; set; }
+        public string MediaType { get; set; } = string.Empty;
 
         public long Size { get; set; }
 
-        public HashDigest Digest { get; set; }
+        public HashDigest Digest { get; set; } = new HashDigest();
 
-        public string[] Urls { get; set; }
+        public string[]? Urls { get; set; }
 
         public DockerImageV2Layer()
         {

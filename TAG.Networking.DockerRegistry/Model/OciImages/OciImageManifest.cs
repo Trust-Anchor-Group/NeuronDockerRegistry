@@ -10,9 +10,9 @@ namespace TAG.Networking.DockerRegistry.Model.OciImages
 		public const string MediaTypeValue = "application/vnd.oci.image.manifest.v1+json";
 		public int SchemaVersion => SchemaVersionValue;
 		public string MediaType => MediaTypeValue;
-		public OciImageConfig Config { get; set; }
-		public OciImageLayer[] Layers { get; set; }
-        private byte[] raw;
+		public OciImageConfig Config { get; set; } = new OciImageConfig();
+		public OciImageLayer[] Layers { get; set; } = new OciImageLayer[0];
+        private byte[] raw = new byte[0];
         public byte[] Raw
         {
             get { return this.raw; }
@@ -23,7 +23,7 @@ namespace TAG.Networking.DockerRegistry.Model.OciImages
             }
         }
 
-        private HashDigest digest;
+        private HashDigest? digest;
 
         public HashDigest Digest
         {

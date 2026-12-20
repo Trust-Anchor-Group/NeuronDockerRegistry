@@ -23,8 +23,8 @@ namespace TAG.Networking.DockerRegistry.Model
     {
         private static readonly Regex RootSegmentPattern = new Regex(@"^[A-Za-z0-9._-]+$", RegexOptions.Compiled);
 
-        private string objectId;
-        private string repositoryName;
+        private string? objectId = null;
+        private string repositoryName = string.Empty;
         private Guid ownerGuid;
         private bool isPrivate;
 
@@ -32,7 +32,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId
+        public string? ObjectId
         {
             get => this.objectId;
             set => this.objectId = value;

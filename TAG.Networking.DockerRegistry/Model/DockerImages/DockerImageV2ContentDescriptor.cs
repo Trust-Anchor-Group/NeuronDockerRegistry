@@ -24,15 +24,15 @@ namespace TAG.Networking.DockerRegistry.Model.DockerImages
 
 			if (!(Json.TryGetValue("digest", out object DigestObj) && DigestObj is string JsonDigestString))
 				throw new Exception("Invalid digest.");
-			if (!HashDigest.TryParseDigest(JsonDigestString, out HashDigest JsonDigest))
+			if (!HashDigest.TryParseDigest(JsonDigestString, out HashDigest? JsonDigest))
 				throw new Exception("Invalid digest.");
 			Descriptor.Digest = JsonDigest;
 
 			return Descriptor;
 		}
 
-		public string MediaType { get; set; }
+		public string MediaType { get; set; } = string.Empty;
 		public long Size { get; set; }
-		public HashDigest Digest { get; set; }
+		public HashDigest Digest { get; set; } = new HashDigest();
 	}
 }

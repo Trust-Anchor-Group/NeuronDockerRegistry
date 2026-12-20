@@ -57,13 +57,13 @@ namespace TAG.Networking.DockerRegistry
 			return false;
 		}
 
-		bool IInternetContent.TryGetContentType(string FileExtension, out string ContentType)
+		bool IInternetContent.TryGetContentType(string FileExtension, out string? ContentType)
 		{
 			ContentType = null;
 			return false;
 		}
 
-		bool IInternetContent.TryGetFileExtension(string ContentType, out string FileExtension)
+		bool IInternetContent.TryGetFileExtension(string ContentType, out string? FileExtension)
 		{
 			FileExtension = null;
 			return false;

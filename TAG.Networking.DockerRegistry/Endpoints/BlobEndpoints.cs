@@ -14,11 +14,11 @@ namespace TAG.Networking.DockerRegistry.Endpoints
         {
 		}
 
-		public async Task GET(HttpRequest Request, HttpResponse Response, ByteRangeInterval Interval, DockerActor Actor, DockerRepository Repository, string Reference)
+		public async Task GET(HttpRequest Request, HttpResponse Response, ByteRangeInterval? Interval, DockerActor Actor, DockerRepository Repository, string Reference)
 		{
             await AssertRepositoryPrivilages(Actor, Repository, DockerRepository.RepositoryAction.Pull, Request);
 
-            if (!HashDigest.TryParseDigest(Reference, out HashDigest Digest))
+            if (!HashDigest.TryParseDigest(Reference, out HashDigest? Digest))
 				throw new BadRequestException(new DockerErrors(DockerErrorCode.DIGEST_INVALID, "Provided digest did not match uploaded content."), apiHeader);
 
 			FileStream? BlobStream = await this.blobManager.ReadBlob(Digest);
@@ -47,7 +47,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
 			await Response.SendResponse();
 		}
 
-		public async Task DELETE(HttpRequest Request, HttpResponse Response, DockerActor Actor, DockerRepository Repository, string Reference)
+		public Task DELETE(HttpRequest Request, HttpResponse Response, DockerActor Actor, DockerRepository Repository, string Reference)
 		{
 			throw new BadRequestException(new DockerErrors(DockerErrorCode.UNAUTHORIZED, "Deleting blobs via API is not allowed"));
 		}

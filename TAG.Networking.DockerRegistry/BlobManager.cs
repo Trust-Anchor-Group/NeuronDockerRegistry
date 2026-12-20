@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Threading.Tasks;
 using TAG.Networking.DockerRegistry.Model;
 using Waher.Persistence;
@@ -30,22 +31,27 @@ namespace TAG.Networking.DockerRegistry
         // <summary>	
         public async Task<bool> UploadComplete(BlobUpload Upload)
         {
-            HashDigest Digest = Upload.ComputeDigestLocked(HashFunction.SHA256);
+            DockerBlob? Blob = Upload.Blob;
+            FileStream? UploadFile = Upload.File;
+            HashDigest? Digest = Upload.ComputeDigestLocked(HashFunction.SHA256);
+
+            if (Blob is null || UploadFile is null || Digest is null)
+                throw new InvalidOperationException("No BLOB content has been uploaded.");
 
             if ((await GetBlob(Digest)))
                 return false;
 
-            Upload.Blob.Digest = Digest;
-            Upload.Blob.FilePath = GetFilePath(Digest);
+            Blob.Digest = Digest;
+            Blob.FilePath = GetFilePath(Digest);
 
-            using (FileStream Content = File.Create(Upload.Blob.FilePath))
+            using (FileStream Content = File.Create(Blob.FilePath))
             {
-                Upload.File.Position = 0;
-                Upload.Blob.Size = Upload.File.Length;
-                await Upload.File.CopyToAsync(Content);
+                UploadFile.Position = 0;
+                Blob.Size = UploadFile.Length;
+                await UploadFile.CopyToAsync(Content);
             }
 
-            await Database.Insert(Upload.Blob);
+            await Database.Insert(Blob);
             return true;
         }
 

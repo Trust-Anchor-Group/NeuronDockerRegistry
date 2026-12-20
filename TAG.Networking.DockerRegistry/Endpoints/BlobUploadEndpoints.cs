@@ -39,7 +39,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             this.dockerRegistryFolder = DockerRegistryFolder;
         }
 
-        public async Task GET(HttpRequest Request, HttpResponse Response, ByteRangeInterval Interval, DockerActor Actor, DockerRepository Repository, string Reference)
+        public async Task GET(HttpRequest Request, HttpResponse Response, ByteRangeInterval? Interval, DockerActor Actor, DockerRepository Repository, string Reference)
         {
             await AssertRepositoryPrivilages(Actor, Repository, DockerRepository.RepositoryAction.Push, Request);
 
@@ -90,7 +90,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
         {
             await AssertRepositoryPrivilages(Actor, Repository, DockerRepository.RepositoryAction.Push, Request);
 
-            using ReadOnlyStorageHandle Handle = await Actor.GetReadOnlyStorage();
+            await using ReadOnlyStorageHandle Handle = await Actor.GetReadOnlyStorage();
 
             if (Handle.Storage.UsedStorage >= Handle.Storage.MaxStorage)
                 throw new ForbiddenException(new DockerErrors(DockerErrorCode.DENIED, "Storage quota exceeded."), apiHeader);
@@ -124,7 +124,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             return;
         }
 
-        public async Task PATCH(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval Interval, DockerActor Actor, DockerRepository Repository, string Reference)
+        public async Task PATCH(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval? Interval, DockerActor Actor, DockerRepository Repository, string Reference)
         {
             await AssertRepositoryPrivilages(Actor, Repository, DockerRepository.RepositoryAction.Push, Request);
 
@@ -137,12 +137,12 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             await UploadRecord.Lock();
             try
             {
-                await this.CopyToBlobLocked(Request, Interval, UploadRecord, Uuid);
+                FileStream UploadFile = await this.CopyToBlobLocked(Request, Interval, UploadRecord, Uuid);
 
                 Response.StatusCode = 202;
                 Response.StatusMessage = "Accepted";
                 Response.SetHeader("Location", "/v2/" + Repository.RepositoryName + "/blobs/uploads/" + Uuid.ToString());
-                Response.SetHeader("Range", "0-" + UploadRecord.File.Length.ToString());
+                Response.SetHeader("Range", "0-" + UploadFile.Length.ToString());
                 Response.SetHeader("Docker-Upload-UUID", Uuid.ToString());
                 await Response.SendResponse();
                 return;
@@ -153,7 +153,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             }
         }
 
-        public async Task PUT(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval Interval, DockerActor Actor, DockerRepository Repository, string Reference)
+        public async Task PUT(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval? Interval, DockerActor Actor, DockerRepository Repository, string Reference)
         {
             await AssertRepositoryPrivilages(Actor, Repository, DockerRepository.RepositoryAction.Push, Request);
 
@@ -165,7 +165,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
 
             await using WritableStorageHandle Handle = await Actor.GetWritableStorage();
 
-            HashDigest Digest;
+            HashDigest? Digest;
 
             await UploadRecord.Lock();
             try
@@ -178,8 +178,8 @@ namespace TAG.Networking.DockerRegistry.Endpoints
                     throw new BadRequestException(new DockerErrors(DockerErrorCode.DIGEST_INVALID, "Provided digest did not match uploaded content."), apiHeader);
 
 
-                HashDigest ComputedDigest = UploadRecord.ComputeDigestLocked(Digest.HashFunction);
-                if (ComputedDigest != Digest)
+                HashDigest? ComputedDigest = UploadRecord.ComputeDigestLocked(Digest.HashFunction);
+                if (ComputedDigest is null || UploadRecord.File is null || ComputedDigest != Digest)
                     throw new BadRequestException(new DockerErrors(DockerErrorCode.DIGEST_INVALID, "Provided digest did not match uploaded content."), apiHeader);
 
                 DanglingDockerBlob Dangling = new DanglingDockerBlob()
@@ -223,45 +223,51 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             return;
         }
 
-        private async Task CopyToBlobLocked(HttpRequest Request, ContentByteRangeInterval Interval, BlobUpload UploadRecord, Guid Uuid)
+        private async Task<FileStream> CopyToBlobLocked(HttpRequest Request, ContentByteRangeInterval? Interval, BlobUpload UploadRecord, Guid Uuid)
         {
             Request.DataStream.Position = 0;
 
             long Offset = Interval?.First ?? 0L;
             long Count = Interval is null ? Request.DataStream.Length : Interval.Last - Interval.First + 1;
 
-            if (UploadRecord.Blob is null)
+            FileStream? UploadFile = UploadRecord.File;
+
+            if (UploadRecord.Blob is null || UploadFile is null)
             {
                 UploadRecord.Blob = new DockerBlob();
                 UploadRecord.FileName = Path.Combine(this.UploadFolder, Uuid.ToString() + ".bin");
 
                 if (File.Exists(UploadRecord.FileName))
-                    UploadRecord.File = File.OpenWrite(UploadRecord.FileName);
+                    UploadFile = File.OpenWrite(UploadRecord.FileName);
                 else
-                    UploadRecord.File = File.Create(UploadRecord.FileName);
+                    UploadFile = File.Create(UploadRecord.FileName);
+
+                UploadRecord.File = UploadFile;
             }
 
-            if (UploadRecord.File.Length < Offset)
+            if (UploadFile.Length < Offset)
             {
                 byte[] Buf = new byte[65536];
 
-                UploadRecord.File.Position = UploadRecord.File.Length;
+                UploadFile.Position = UploadFile.Length;
 
-                while (UploadRecord.File.Length < Offset)
+                while (UploadFile.Length < Offset)
                 {
-                    int NrBytes = (int)Math.Min(65536, Offset - UploadRecord.File.Length);
-                    await UploadRecord.File.WriteAsync(Buf, 0, NrBytes);
+                    int NrBytes = (int)Math.Min(65536, Offset - UploadFile.Length);
+                    await UploadFile.WriteAsync(Buf, 0, NrBytes);
                 }
             }
             else
-                UploadRecord.File.Position = Offset;
+                UploadFile.Position = Offset;
 
             while (Count > 0)
             {
                 int NrBytes = (int)Math.Min(65536, Count);
-                await Request.DataStream.CopyToAsync(UploadRecord.File, NrBytes);
+                await Request.DataStream.CopyToAsync(UploadFile, NrBytes);
                 Count -= NrBytes;
             }
+
+            return UploadFile;
         }
 
         private Task Uploads_Removed(object Sender, CacheItemEventArgs<Guid, BlobUpload> e)

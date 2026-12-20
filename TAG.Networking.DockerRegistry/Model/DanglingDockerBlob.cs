@@ -25,12 +25,12 @@ namespace TAG.Networking.DockerRegistry.Model
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId { get; set; }
+        public string? ObjectId { get; set; } = null;
 
         /// <summary>
         /// Digest of the dangling blob
         /// </summary>
-        public HashDigest Digest { get; set; }
+        public HashDigest Digest { get; set; } = new HashDigest();
 
         /// <summary>
         /// Creation timestamp.

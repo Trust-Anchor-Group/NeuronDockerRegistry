@@ -178,7 +178,7 @@ namespace TAG.Networking.DockerRegistry
         /// <param name="Request">Request object.</param>
         /// <param name="Response">Response object.</param>
         /// <param name="Interval">Range interval.</param>
-        public async Task GET(HttpRequest Request, HttpResponse Response, ByteRangeInterval Interval)
+        public async Task GET(HttpRequest Request, HttpResponse Response, ByteRangeInterval? Interval)
         {
             try
             {
@@ -390,7 +390,7 @@ namespace TAG.Networking.DockerRegistry
         /// <param name="Request">Request object.</param>
         /// <param name="Response">Response object.</param>
         /// <param name="Interval">Range interval.</param>
-        public async Task PATCH(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval Interval)
+        public async Task PATCH(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval? Interval)
         {
             try
             {
@@ -453,7 +453,7 @@ namespace TAG.Networking.DockerRegistry
         /// <param name="Request">Request object.</param>
         /// <param name="Response">Response object.</param>
         /// <param name="Interval">Range interval.</param>
-        public async Task PUT(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval Interval)
+        public async Task PUT(HttpRequest Request, HttpResponse Response, ContentByteRangeInterval? Interval)
         {
             try
             {
@@ -573,6 +573,7 @@ namespace TAG.Networking.DockerRegistry
         /// <param name="RepositoryName"></param>
         /// <returns></returns>
         /// <exception cref="ForbiddenException"></exception>
+        /// <exception cref="NotFoundException">If the repository does not exist, and could not be created.</exception>
         private async Task<(DockerActor, DockerRepository)> GetEffectiveActor(HttpRequest Request, CaseInsensitiveString RepositoryName)
         {
             List<DockerActor> Actors = (await this.GetActors(Request)).ToList();
@@ -585,25 +586,31 @@ namespace TAG.Networking.DockerRegistry
 
             foreach (DockerActor Actor in Actors)
             {
-                using Semaphore RepositorySemaphore = await Semaphores.BeginWrite("DockerRegistry_Repository_" + RepositoryName);
-                DockerRepository Prev = await Database.FindFirstIgnoreRest<DockerRepository>(new FilterAnd(new FilterFieldEqualTo("RepositoryName", RepositoryName)));
-
-                if (Prev is null)
+                Semaphore RepositorySemaphore = await Semaphores.BeginWrite("DockerRegistry_Repository_" + RepositoryName);
+                try
                 {
-                    DockerRepository Repository = await this.TryAutoCreateRepository(Actor, RepositoryName);
-                    if (!(Repository is null))
-                        return (Actor, Repository);
-                }
+                    DockerRepository? Repository = await Database.FindFirstIgnoreRest<DockerRepository>(new FilterAnd(new FilterFieldEqualTo("RepositoryName", RepositoryName)));
 
-                return (Actor, Prev);
+                    if (Repository is null)
+                        Repository = await this.TryAutoCreateRepository(Actor, RepositoryName);
+
+                    if (Repository is null)
+                        break;
+
+                    return (Actor, Repository);
+                }
+                finally
+                {
+                    await RepositorySemaphore.DisposeAsync();
+                }
             }
 
-            return (null, null);
+            throw new NotFoundException(new DockerErrors(DockerErrorCode.NAME_UNKNOWN, "Repository name not known to registry."), apiHeader);
         }
 
-        private async Task<DockerRepository> TryAutoCreateRepository(DockerActor Actor, CaseInsensitiveString RepositoryName)
+        private async Task<DockerRepository?> TryAutoCreateRepository(DockerActor Actor, CaseInsensitiveString RepositoryName)
         {
-            if (!(Actor.Options.TryGetOption(ActorOptions.AutoCreateRepositoryRoot, out object RootNameObj) && RootNameObj is string RootName))
+            if (!(Actor.Options.TryGetOption(ActorOptions.AutoCreateRepositoryRoot, out object? RootNameObj) && RootNameObj is string RootName))
                 return null;
 
             if (!RepositoryName.StartsWith(RootName))
@@ -621,9 +628,9 @@ namespace TAG.Networking.DockerRegistry
         #endregion
 
         #region Cleanup Methods
-        public async Task<int> CleanUnusedBlobs()
+        public Task<int> CleanUnusedBlobs()
         {
-            return 0;
+            return Task.FromResult(0);
         }
 
         public async Task<int> CleanUnmanagedRepositories()
@@ -691,19 +698,19 @@ namespace TAG.Networking.DockerRegistry
             List<string> Portions = Request.SubPath.Split("/", StringSplitOptions.RemoveEmptyEntries).ToList();
             List<string> ApiResourceList = new List<string>();
 
-            RepositoryName = null;
+            RepositoryName = string.Empty;
 
             if (Portions.Count == 0)
             {
                 ApiResource = "/";
-                ReferenceString = null;
+                ReferenceString = string.Empty;
                 return;
             }
 
             if (Portions.Count == 1 && Portions[0] == "_catalog")
             {
                 ApiResource = "/_catalog";
-                ReferenceString = null;
+                ReferenceString = string.Empty;
                 return;
             }
 
@@ -714,7 +721,7 @@ namespace TAG.Networking.DockerRegistry
             {
                 if (Portions[0] == "manifests" || Portions[0] == "blobs" || Portions[0] == "tags")
                 {
-                    if (RepositoryName == String.Empty)
+                    if (RepositoryNames.Count == 0)
                         throw new BadRequestException(new DockerError(DockerErrorCode.NAME_INVALID, "Repository name cannot start with \"manifests\", \"blobs\", or \"tags\""), apiHeader);
                     break;
                 }
@@ -768,7 +775,7 @@ namespace TAG.Networking.DockerRegistry
             if (Portions.Count() > 1)
                 throw new BadRequestException(new DockerError(DockerErrorCode.UNSUPPORTED, "The operation is unsupported."), apiHeader);
 
-            ReferenceString = Portions.Count() > 0 ? Portions[0] : null; // either tag, digest or upload uuid
+            ReferenceString = Portions.Count() > 0 ? Portions[0] : string.Empty; // either tag, digest or upload uuid
         }
         private static void SetApiHeader(HttpResponse Response)
         {

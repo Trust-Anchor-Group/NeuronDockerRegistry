@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace TAG.Networking.DockerRegistry.Model
 {
-    public class ReadOnlyStorageHandle : IDisposable
+    public class ReadOnlyStorageHandle : IAsyncDisposable
     {
         // Semaphore coming from Waher.Runtime.Threading.Semaphore
-        private Waher.Runtime.Threading.Semaphore semaphore;
+        private Waher.Runtime.Threading.Semaphore? semaphore;
         public ReadOnlyDockerStorage Storage { get; }
 
         public ReadOnlyStorageHandle(DockerStorage Storage, Waher.Runtime.Threading.Semaphore Semaphore)
@@ -15,22 +16,20 @@ namespace TAG.Networking.DockerRegistry.Model
             this.semaphore = Semaphore;
         }
 
-        // Standard dispose pattern with finalizer to avoid leaving semaphore held.
-        public void Dispose()
+        // Dispose pattern with finalizer to avoid leaving semaphore held.
+        public async ValueTask DisposeAsync()
         {
-            this.Dispose(true);
             GC.SuppressFinalize(this);
-        }
 
-        private void Dispose(bool disposing)
-        {
-            Waher.Runtime.Threading.Semaphore s = Interlocked.Exchange(ref this.semaphore, null);
-            s?.Dispose();
+            Waher.Runtime.Threading.Semaphore? s = Interlocked.Exchange(ref this.semaphore, null);
+            if (!(s is null))
+                await s.DisposeAsync();
         }
 
         ~ReadOnlyStorageHandle()
         {
-            Dispose(false);
+            Waher.Runtime.Threading.Semaphore? s = Interlocked.Exchange(ref this.semaphore, null);
+            s?.DisposeAsync();  // Cannot be awaited in a finalizer.
         }
     }
 }

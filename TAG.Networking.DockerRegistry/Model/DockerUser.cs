@@ -21,15 +21,15 @@ namespace TAG.Networking.DockerRegistry.Model
         /// <summary>
         /// The username of the broker account
         /// </summary>
-		public CaseInsensitiveString AccountName { get; set; }
+		public CaseInsensitiveString AccountName { get; set; } = CaseInsensitiveString.Empty;
 
         // TODO: Fine grain permissions
-        public async Task<bool> IsAuthorized(IUser User, string Privilege)
+        public Task<bool> IsAuthorized(IUser User, string Privilege)
         {
             if (User.HasPrivilege(DashboardPrivileges.Admin))
-                return true;
+                return Task.FromResult(true);
 
-            return false;
+            return Task.FromResult(false);
         }
     }
 }

@@ -22,7 +22,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId { get; set; }
+        public string? ObjectId { get; set; } = null;
 
         /// <summary>
         /// Actor Guid
@@ -108,9 +108,10 @@ namespace TAG.Networking.DockerRegistry.Model
             return Manifests.ToArray();
         }
 
-        public async Task ReSyncStorage()
+        public Task ReSyncStorage()
         {
             // TODO
+            return Task.CompletedTask;
         }
     }
 }

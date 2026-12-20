@@ -12,7 +12,7 @@ namespace TAG.Networking.DockerRegistry.Model
 	/// </summary>
 	public class BlobUpload : IDisposable
 	{
-		private SemaphoreSlim synchObj = new SemaphoreSlim(1);
+		private SemaphoreSlim? synchObj = new SemaphoreSlim(1);
 
 		/// <summary>
 		/// Contains information about a current upload.
@@ -37,17 +37,17 @@ namespace TAG.Networking.DockerRegistry.Model
 		/// <summary>
 		/// BLOB reference object.
 		/// </summary>
-		public DockerBlob Blob { get; set; }
+		public DockerBlob? Blob { get; set; }
 
 		/// <summary>
 		/// Reference to file stream object.
 		/// </summary>
-		public FileStream File { get; set; }
+		public FileStream? File { get; set; }
 
 		/// <summary>
 		/// Name of upload file.
 		/// </summary>
-		public string FileName { get; set; }
+		public string? FileName { get; set; }
 
 		/// <summary>
 		/// Locks the upload record.
@@ -75,8 +75,8 @@ namespace TAG.Networking.DockerRegistry.Model
 		/// Computes the Hash Digest, given a Hash function.
 		/// </summary>
 		/// <param name="Function">Hash Function</param>
-		/// <returns>BLOB Digest</returns>
-		public async Task<HashDigest> ComputeDigest(HashFunction Function)
+		/// <returns>BLOB Digest, or null if nothing has been uploaded.</returns>
+		public async Task<HashDigest?> ComputeDigest(HashFunction Function)
 		{
 			await this.Lock();
 			try
@@ -93,8 +93,8 @@ namespace TAG.Networking.DockerRegistry.Model
 		/// Computes the Hash Digest, given a Hash function. Assumes the record has been locked by the caller.
 		/// </summary>
 		/// <param name="Function">Hash Function</param>
-		/// <returns>BLOB Digest</returns>
-		internal HashDigest ComputeDigestLocked(HashFunction Function)
+		/// <returns>BLOB Digest, or null if nothing has been uploaded.</returns>
+		internal HashDigest? ComputeDigestLocked(HashFunction Function)
 		{
 			if (this.File is null)
 				return null;

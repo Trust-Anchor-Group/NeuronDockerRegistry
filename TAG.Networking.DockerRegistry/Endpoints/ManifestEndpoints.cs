@@ -34,7 +34,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
 
             IManifest? Manifest = null;
 
-            if (HashDigest.TryParseDigest(Reference, out HashDigest Digest))
+            if (HashDigest.TryParseDigest(Reference, out HashDigest? Digest))
                 Manifest = await this.manifestManager.FindManifest(Digest);
             else
                 Manifest = await this.manifestManager.FindManifest(Repository.RepositoryName, Reference);
@@ -54,7 +54,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             DockerActor Owner = await Repository.GetOwner();
             await using WritableStorageHandle Handle = await Owner.GetWritableStorage();
 
-            if (!HashDigest.TryParseDigest(Reference, out HashDigest Digest))
+            if (!HashDigest.TryParseDigest(Reference, out HashDigest? Digest))
                 throw new BadRequestException(new DockerErrors(DockerErrorCode.DIGEST_INVALID, "Invalid manifest digest reference."), apiHeader);
             await this.manifestManager.DeleteManifest(Digest, Handle);
 
@@ -71,7 +71,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             await AssertRepositoryPrivilages(Actor, Repository, DockerRepository.RepositoryAction.Push, Request);
 
             ContentResponse ManifestContentResponse = await Request.DecodeDataAsync();
-            string Tag = null;
+            string Tag = string.Empty;
 
             IManifest Manifest;
 
@@ -112,7 +112,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
                 }
             }
 
-            if (HashDigest.TryParseDigest(Reference, out HashDigest Digest))
+            if (HashDigest.TryParseDigest(Reference, out HashDigest? Digest))
             {
                 if (Digest != new HashDigest(HashFunction.SHA256, Manifest.Raw))
                     throw new BadRequestException(new DockerErrors(DockerErrorCode.MANIFEST_INVALID, "Manifest invalid. Digest mismatch."), apiHeader);

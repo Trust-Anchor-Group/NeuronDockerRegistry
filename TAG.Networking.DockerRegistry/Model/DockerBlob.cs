@@ -21,7 +21,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// <summary>
         /// File path
         /// </summary>
-        public string FilePath { get; set; }
+        public string FilePath { get; set; } = string.Empty;
 
         /// <summary>
         /// Size of blob file in bytes

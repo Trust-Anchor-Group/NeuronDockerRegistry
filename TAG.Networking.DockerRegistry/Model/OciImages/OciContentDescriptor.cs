@@ -24,7 +24,7 @@ namespace TAG.Networking.DockerRegistry.Model.OciImages
 
 			if (!(Json.TryGetValue("digest", out object DigestObj) && DigestObj is string JsonDigestString))
 				throw new Exception("Invalid digest.");
-			if (!HashDigest.TryParseDigest(JsonDigestString, out HashDigest JsonDigest))
+			if (!HashDigest.TryParseDigest(JsonDigestString, out HashDigest? JsonDigest))
 				throw new Exception("Invalid digest.");
 			Descriptor.Digest = JsonDigest;
 
@@ -65,13 +65,13 @@ namespace TAG.Networking.DockerRegistry.Model.OciImages
 
 			return Descriptor;
 		}
-		public OciPlatform Platform { get; set; }
-		public string MediaType { get; set; }
+		public OciPlatform? Platform { get; set; }
+		public string MediaType { get; set; } = string.Empty;
 		public long Size { get; set; }
-		public HashDigest Digest { get; set; }
-		public string[] Urls { get; set; }
-		public Dictionary<string, string> Annotations { get; set; }
-		public string Data { get; set; }
-		public string ArtifactType { get; set; }
+		public HashDigest Digest { get; set; } = new HashDigest();
+		public string[]? Urls { get; set; }
+		public Dictionary<string, string>? Annotations { get; set; }
+		public string? Data { get; set; }
+		public string? ArtifactType { get; set; }
 	}
 }

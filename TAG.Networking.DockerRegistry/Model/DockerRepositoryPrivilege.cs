@@ -14,7 +14,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// Object ID
         /// </summary>
         [ObjectId]
-        public string ObjectId { get; set; }
+        public string? ObjectId { get; set; } = null;
 
         public Guid RepositoryGuid { get; set; }
 

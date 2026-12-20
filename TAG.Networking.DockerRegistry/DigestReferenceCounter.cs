@@ -7,7 +7,7 @@ namespace TAG.Networking.DockerRegistry
 {
     public class DigestReferenceCounter : IComparable
     {
-        public HashDigest Digest { get; set; }
+        public HashDigest Digest { get; set; } = new HashDigest();
         public int ReferenceCount { get; set; }
 
         public DigestReferenceCounter()

@@ -5,6 +5,6 @@
 		public string MediaType { get; }
 		public long Size { get; }
 		public HashDigest Digest { get; }
-		public string[] Urls { get; }
+		public string[]? Urls { get; }
 	}
 }
