@@ -18,7 +18,7 @@ namespace TAG.Networking.DockerRegistry
 			DefaultContentType,
 		};
 
-		string[] IInternetContent.FileExtensions => new string[] { };
+		string[] IInternetContent.FileExtensions => Array.Empty<string>();
 
 		public DockerImageV2Decoder()
 		{

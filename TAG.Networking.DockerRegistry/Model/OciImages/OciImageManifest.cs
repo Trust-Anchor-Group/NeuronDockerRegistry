@@ -11,8 +11,8 @@ namespace TAG.Networking.DockerRegistry.Model.OciImages
 		public int SchemaVersion => SchemaVersionValue;
 		public string MediaType => MediaTypeValue;
 		public OciImageConfig Config { get; set; } = new OciImageConfig();
-		public OciImageLayer[] Layers { get; set; } = new OciImageLayer[0];
-        private byte[] raw = new byte[0];
+		public OciImageLayer[] Layers { get; set; } = Array.Empty<OciImageLayer>();
+        private byte[] raw = Array.Empty<byte>();
         public byte[] Raw
         {
             get { return this.raw; }

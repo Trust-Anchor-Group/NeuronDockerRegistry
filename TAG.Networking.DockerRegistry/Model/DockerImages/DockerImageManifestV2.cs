@@ -11,9 +11,9 @@ namespace TAG.Networking.DockerRegistry.Model.DockerImages
         public int SchemaVersion => SchemaVersionValue;
         public string MediaType => MediaTypeValue;
         public DockerImageV2Config Config { get; set; } = new DockerImageV2Config();
-        public DockerImageV2Layer[] Layers { get; set; } = new DockerImageV2Layer[0];
+        public DockerImageV2Layer[] Layers { get; set; } = Array.Empty<DockerImageV2Layer>();
 
-        private byte[] raw = new byte[0];
+        private byte[] raw = Array.Empty<byte>();
         public byte[] Raw
         {
             get { return this.raw; }

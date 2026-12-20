@@ -22,12 +22,12 @@ namespace TAG.Networking.DockerRegistry.Errors
 		/// <summary>
 		/// Content-Types supported
 		/// </summary>
-		public string[] ContentTypes => new string[0];
+		public string[] ContentTypes => Array.Empty<string>();
 
 		/// <summary>
 		/// File extensions supported
 		/// </summary>
-		public string[] FileExtensions => new string[0];
+		public string[] FileExtensions => Array.Empty<string>();
 
 		/// <summary>
 		/// Checks if the encoder encodes objects of a given type.

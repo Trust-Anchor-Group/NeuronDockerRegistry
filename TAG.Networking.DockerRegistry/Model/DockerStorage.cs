@@ -28,7 +28,7 @@ namespace TAG.Networking.DockerRegistry.Model
         /// <summary>
         /// Blob reference counters
         /// </summary>
-        public DigestReferenceCounter[] BlobCounter { get; set; } = new DigestReferenceCounter[0];
+        public DigestReferenceCounter[] BlobCounter { get; set; } = Array.Empty<DigestReferenceCounter>();
 
         /// <summary>
         /// Max amount unique blob data in bytes

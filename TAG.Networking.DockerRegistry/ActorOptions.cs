@@ -18,7 +18,7 @@ namespace TAG.Networking.DockerRegistry
 
         public ActorOptions()
         {
-            options = new ActorOption[0];
+            options = Array.Empty<ActorOption>();
         }
 
         public void SetOption(CaseInsensitiveString Name, object? Value)

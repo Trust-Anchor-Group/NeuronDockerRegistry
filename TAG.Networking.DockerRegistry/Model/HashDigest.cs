@@ -10,7 +10,7 @@ namespace TAG.Networking.DockerRegistry.Model
 	public class HashDigest : IComparable
 	{
 		public HashFunction HashFunction;
-		public byte[] Hash = new byte[0];
+		public byte[] Hash = Array.Empty<byte>();
 
 		public HashDigest()
 		{
