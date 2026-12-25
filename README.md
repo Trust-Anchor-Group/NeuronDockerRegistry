@@ -6,6 +6,27 @@ For details on the HTTP API, refer to the official [Docker Registry HTTP API v2 
 
 ---
 
+## Installable Package
+
+The `TAG.Service.DockerRegistry` project has been made into a package that can be downloaded and installed on any
+[TAG Neuron](https://lab.tagroot.io/Documentation/Index.md).
+To create a package, that can be distributed or installed, you begin by creating a *manifest file*. The
+`TAG.Service.DockerRegistry` project has a manifest file called `TAG.Service.DockerRegistry.manifest`. It defines the
+assemblies and content files included in the package. You then use the `Waher.Utility.Install` and `Waher.Utility.Sign` command-line
+tools in the [IoT Gateway](https://github.com/PeterWaher/IoTGateway) repository, to create a package file and cryptographically
+sign it for secure distribution across the Neuron network.
+
+The Docker Registry service is published as a package on TAG Neurons. If your Neuron is connected to this network, you can install the
+package using the following information:
+
+| Package information                                                                                                              ||
+|:-----------------|:---------------------------------------------------------------------------------------------------------------|
+| Package          | `TAG.DockerRegistry.package`                                                                                   |
+| Installation key | `dJV0LQfyi4T1YUhQrSIL05iGzVGhTN/O4zLBtu0tWdg+30orVyOd3PVCE/l5jetku9oklovkFIWA76035a54b7dcf1df2b411e5b5c28aca0` |
+| More Information | TBD                                                                                                            |
+
+---
+
 ## Quick Start
 
 ### Prerequisites
