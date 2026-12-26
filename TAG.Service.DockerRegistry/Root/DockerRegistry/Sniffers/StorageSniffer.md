@@ -20,7 +20,7 @@ Parameter: Guid
 
 ================================================
 
-# Storage Sniffer: {{Guid}}
+# Storage Sniffer: {{MarkdownEncode(Guid)}}
 
 ================================================
 

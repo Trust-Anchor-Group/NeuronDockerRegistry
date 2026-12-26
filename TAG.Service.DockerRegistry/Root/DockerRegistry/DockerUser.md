@@ -48,7 +48,7 @@ if exists(Posted) then
 
 		DockerCreateRepository(PRepositoryName, DockerUser.Guid.ToString(), PVisibility = "private");
 		DockerDashboardAssertPermisions(DockerUser, "DockerRegistry.Create");
-		]]+> created repository at ((PRepositoryName)) [[
+		]]+> created repository at ((MarkdownEncode(Str(PRepositoryName) ) )) [[
 	)
 );
 "";
@@ -56,7 +56,7 @@ if exists(Posted) then
 
 ================================================================================================================================
 	
-# Docker User: {{DockerUser.AccountName}}
+# Docker User: {{MarkdownEncode(DockerUser.AccountName)}}
 
 ============================================================================
 
@@ -68,7 +68,7 @@ if exists(Posted) then
 	</form>
 	<form method="POST" onsubmit="DockerAreYouSure(event, 'Are you sure you want to update the owner account?')">
 		<h2>Broker Account</h2>
-		<input name="brokerAccount" value="{{DockerUser.AccountName}}">
+		<input name="brokerAccount" value="{{HtmlAttributeEncode(DockerUser.AccountName)}}">
 		<button>Update</button>
 	</form>
 <div>
@@ -118,7 +118,7 @@ PrepareTable(()->
 |:----------|
 {{foreach Repository in Page.Table do
 (
-	]]| [((Repository.RepositoryName))](DockerRepository.md?Guid=((Repository.Guid))) [[;
+	]]| [((MarkdownEncode(Repository.RepositoryName) ))](DockerRepository.md?Guid=((Repository.Guid))) [[;
 	]]|
 [[
 )

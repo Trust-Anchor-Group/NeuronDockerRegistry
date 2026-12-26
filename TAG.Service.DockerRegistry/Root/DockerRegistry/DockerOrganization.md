@@ -71,7 +71,7 @@ if exists(Posted) then
 
 		DockerDashboardAssertPermisions(DockerOrganization, "DockerRegistry.Create");
 		DockerCreateRepository(PRepositoryName, DockerOrganization.Guid.ToString(), PVisibility = "private");
-		]]+> created repository at ((PRepositoryName)) [[
+		]]+> created repository at ((MarkdownEncode(Str(PRepositoryName) ) )) [[
 	)
 );
 "";
@@ -79,7 +79,7 @@ if exists(Posted) then
 
 ================================================================================================================================
 
-# Docker Organization: {{DockerOrganization.OrganizationName}}
+# Docker Organization: {{MarkdownEncode(DockerOrganization.OrganizationName)}}
 
 {{
 
@@ -96,7 +96,7 @@ if User.HasPrivilege("Administrator.DockerRegistry") then (
 	</form>
 	<form method="POST" onsubmit="DockerAreYouSure(event, 'Are you sure you want to update the organization name?')">
 		<h2>Organization Name</h2>
-		<input name="organizationName" value="((DockerOrganization.OrganizationName))">
+		<input name="organizationName" value="((HtmlAttributeEncode(DockerOrganization.OrganizationName) ))">
 		<button>Update</button>
 	</form>
 <div>
@@ -135,8 +135,8 @@ PrepareTable(()->
 (
 	LogInformational(Image);
 	Size:=ToMetricBytes(Image.GetSize());
-	]]| ((Image.RepositoryName)) [[;
-	]]| ((Image.Tag)) [[;
+	]]| ((MarkdownEncode(Image.RepositoryName) )) [[;
+	]]| ((MarkdownEncode(Image.Tag) )) [[;
 	]]| ((Size)) [[;
 	]]| ((Image.Digest)) [[;
 	]]|
@@ -160,7 +160,7 @@ PrepareTable(()->
 	<input name="createRepository" value=true hidden>
 	<p>
 		<label for="repositoryName">Repository Name</label>  
-		<input type="text" id="RepositoryName" name="repositoryName" value="{{DefaultName}}" autofocus required/>
+		<input type="text" id="RepositoryName" name="repositoryName" value="{{HtmlAttributeEncode(DefaultName)}}" autofocus required/>
 	</p>
 	<p>
 		<label for="visibility">Visibility</label>  
@@ -180,7 +180,7 @@ Repositories:=select * from DockerRepository where OwnerGuid = DockerOrganizatio
 	
 foreach Repository in Repositories do
 (
-	]]| [((Repository.RepositoryName))](DockerRepository.md?guid=((Repository.Guid))) [[;
+	]]| [((MarkdownEncode(Repository.RepositoryName) ))](DockerRepository.md?guid=((Repository.Guid))) [[;
 	]]|
 [[
 )
@@ -209,7 +209,7 @@ foreach Repository in Repositories do
     </div>
     <div>
         <label for="autoCreateRoot">Auto Create Root</label>
-        <input type="text" name="autoCreateRoot" id="autoCreateRoot" value="{{DockerOrganization.Options.TryGetOptionWithDefault(ActorOptions.AutoCreateRepositoryRoot, DockerOrganization.OrganizationName +"/")}}">
+        <input type="text" name="autoCreateRoot" id="autoCreateRoot" value="{{HtmlAttributeEncode(DockerOrganization.Options.TryGetOptionWithDefault(ActorOptions.AutoCreateRepositoryRoot, DockerOrganization.OrganizationName +"/"))}}">
     </div>
     <input name="saveOptions" value="true" hidden>
     <button>Save</button>

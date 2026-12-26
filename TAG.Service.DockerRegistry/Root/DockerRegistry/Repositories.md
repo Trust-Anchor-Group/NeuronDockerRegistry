@@ -18,7 +18,7 @@ Docker Repositories
 	(
 		Authorize(User, "Administrator.Docker.Create");
 		DockerCreateRepository(PRepositoryName, POwnerGuid, PVisibility = "private");
-		]]+> Created repository at ((PRepositoryName)) [[
+		]]+> Created repository at ((MarkdownEncode(Str(PRepositoryName) ) )) [[
 	);
 }}
 
@@ -72,10 +72,10 @@ PrepareTable(()->
 		]]| [((MarkdownEncode(UN:=Repository.RepositoryName);))](DockerRepository.md?guid=((Repository.Guid))) [[;
 		]]| [((MarkdownEncode(EM:=Repository.OwnerGuid);))] [[;
 		if Owner is TAG.Networking.DockerRegistry.Model.DockerUser then(
-		]]| [((Owner.AccountName))](DockerUser.md?guid=((Owner.Guid))) [[;
+		]]| [((MarkdownEncode(Owner.AccountName) ))](DockerUser.md?guid=((Owner.Guid))) [[;
 		)
 		else(
-		]]| [((Owner.OrganizationName))](DockerOrganization.md?guid=((Owner.Guid))) [[;
+		]]| [((MarkdownEncode(Owner.OrganizationName) ))](DockerOrganization.md?guid=((Owner.Guid))) [[;
 		);
 		]]|
 [[

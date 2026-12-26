@@ -32,9 +32,9 @@ if exists(Posted) then
     (
         DockerDashboardAssertPermisions(Repo, "DockerRegistry.Delete");
         if DockerDeleteImageReference(Repo, PTag) then
-            ]] +> Deleted image reference ((Repo.RepositoryName)):((PTag)) [[
+            ]] +> Deleted image reference ((MarkdownEncode(Repo.RepositoryName) )):((MarkdownEncode(Str(PTag) ) )) [[
         else
-            ]] > No image reference with tag ((PTag)) exists [[;
+            ]] > No image reference with tag ((MarkdownEncode(Str(PTag) ) )) exists [[;
     );
 
     // update visibility
@@ -48,11 +48,11 @@ if exists(Posted) then
     if Posted matches { "addToWhitelist": Bool(PAddToWhitelist), "accountName": PAccountName } and PAddToWhitelist then (
         DockerUser := select top 1 * from TAG.Networking.DockerRegistry.Model.DockerUser where AccountName=PAccountName;
         if DockerUser = null then (
-            ]] > No user with account name ((PAccountName)) exists [[;
+            ]] > No user with account name ((MarkdownEncode(Str(PAccountName) ) )) exists [[;
         ) else (
             DockerDashboardAssertPermisions(Repo, "DockerRegistry.Update");
             Repo.CreatePrivileges(DockerUser, true, true);
-            ]] +> Whitelisted user ((PAccountName)) [[;
+            ]] +> Whitelisted user ((MarkdownEncode(Str(PAccountName) ) )) [[;
         )
     );
 
@@ -61,11 +61,11 @@ if exists(Posted) then
         DockerUser := select top 1 * from TAG.Networking.DockerRegistry.Model.DockerUser where Guid=PAccountGuid;
         Pri := select top 1 * from TAG.Networking.DockerRegistry.Model.DockerRepositoryPrivilege where ActorGuid=PAccountGuid;
         if DockerUser = null or Pri = null then (
-            ]] > No user with guid ((PAccountGuid)) is whitelisted [[;
+            ]] > No user with guid ((MarkdownEncode(Str(PAccountGuid) ) )) is whitelisted [[;
         ) else (
             DockerDashboardAssertPermisions(Repo, "DockerRegistry.Update");
             DeleteObject(Pri);
-            ]] +> Removed user ((DockerUser.AccountName)) whitelist privileges [[;
+            ]] +> Removed user ((MarkdownEncode(DockerUser.AccountName) )) whitelist privileges [[;
         )
     );
 );
@@ -73,7 +73,7 @@ if exists(Posted) then
 
 ================================================================================================================================
 	
-# Docker Repository: {{Repo.RepositoryName}}
+# Docker Repository: {{MarkdownEncode(Repo.RepositoryName)}}
 
 
 
@@ -87,9 +87,9 @@ if exists(Posted) then
         ]] > No owner [[;
     ) else (
         if Owner is TAG.Networking.DockerRegistry.Model.DockerUser then
-            ]] <h2>Owner</h2> User: [((Owner.AccountName))](DockerUser.md?guid=((Owner.Guid))) [[
+            ]] <h2>Owner</h2> User: [((MarkdownEncode(Owner.AccountName) ))](DockerUser.md?guid=((Owner.Guid))) [[
         else 
-            ]] <h2>Owner</h2> Organization: [((Owner.OrganizationName))](DockerOrganization.md?guid=((Owner.Guid))) [[
+            ]] <h2>Owner</h2> Organization: [((MarkdownEncode(Owner.OrganizationName) ))](DockerOrganization.md?guid=((Owner.Guid))) [[
     );
 }}
 </div>
@@ -119,7 +119,7 @@ if exists(Posted) then
             ]]
             <form method="POST" class="docker-row">
                 <div>
-                    <label for="accountGuid">Account name: ((Account.AccountName))</label>
+                    <label for="accountGuid">Account name: ((MarkdownEncode(Account.AccountName) ))</label>
                     <input type="text" name="accountGuid" id="accountGuid" value="((Account.Guid))") hidden>
                 </div>
                 <input name="removeFromWhitelist" value="true" hidden>
@@ -168,8 +168,8 @@ foreach Image in Page.Table do
 (
     ]]
         <tr>
-            <td>((Image.RepositoryName)):((Image.Tag))</td>
-            <td>((Image.Tag))</td>
+            <td>((MarkdownEncode(Image.RepositoryName) )):((MarkdownEncode(Image.Tag) ))</td>
+            <td>((MarkdownEncode(Image.Tag) ))</td>
             <td>((Image.Digest))</td>
             <td>((ToMetricBytes(Image.Size);))</td>
             <td>
@@ -177,7 +177,7 @@ foreach Image in Page.Table do
     if CanDeleteImages and not (Image.Tag = "_") then (
         ]]
                 <form method="POST" onsubmit="DockerAreYouSure(event, 'Are you sure you want to delete this image reference?')">
-                    <input name="tag" value="((Image.Tag))" hidden>
+                    <input name="tag" value="((HtmlAttributeEncode(Image.Tag) ))" hidden>
                     <input name="deleteImage" value="true" hidden>
                     <button class="negButton">Delete</button>
                 </form>

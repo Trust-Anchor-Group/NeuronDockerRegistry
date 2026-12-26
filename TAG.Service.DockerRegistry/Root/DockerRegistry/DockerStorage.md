@@ -34,7 +34,7 @@ Parameter: Guid
 
 =============================================
 
-# Storage: {{Guid}}
+# Storage: {{MarkdownEncode(Guid)}}
 <h2>
 StorageUsed: {{
 	Used := ToMetricBytes(Storage.UsedStorage);
@@ -55,4 +55,4 @@ StorageUsed: {{
     )
 }}
 
-<button class="posButton" onclick="OpenPage('/DockerRegistry/Sniffers/StorageSniffer.md?Guid={{Guid}}')">Sniffer</button>
+<button class="posButton" onclick="OpenPage('/DockerRegistry/Sniffers/StorageSniffer.md?Guid={{UrlEncode(Guid)}}')">Sniffer</button>

@@ -20,7 +20,7 @@ Login: /Login.md
 		Authorize(User, "Administrator.Docker.Create");
 		max:=Number(PMaxStorage);
 		DockerCreateUser(PName, max);
-		]]+> User "((PName))" created with max storage ((ToMetricBytes(max);)). [[
+		]]+> User "((MarkdownEncode(Str(PName) ) ))" created with max storage ((ToMetricBytes(max);)). [[
 	);
 }}
 
