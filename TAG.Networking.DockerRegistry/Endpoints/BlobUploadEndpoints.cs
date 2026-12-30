@@ -142,7 +142,7 @@ namespace TAG.Networking.DockerRegistry.Endpoints
                 Response.StatusCode = 202;
                 Response.StatusMessage = "Accepted";
                 Response.SetHeader("Location", "/v2/" + Repository.RepositoryName + "/blobs/uploads/" + Uuid.ToString());
-                Response.SetHeader("Range", "0-" + UploadFile.Length.ToString());
+                Response.SetHeader("Range", "0-" + Math.Max(UploadFile.Length - 1, 0).ToString());   // Position of last byte. Clients calculate the size of the BLOB from it.
                 Response.SetHeader("Docker-Upload-UUID", Uuid.ToString());
                 await Response.SendResponse();
                 return;
@@ -214,13 +214,6 @@ namespace TAG.Networking.DockerRegistry.Endpoints
             }
 
             this.uploads.Remove(Uuid);
-
-            Response.StatusCode = 201;
-            Response.StatusMessage = "Created";
-            Response.SetHeader("Location", "/v2/" + Repository.RepositoryName + "/blobs/uploads/" + Uuid.ToString());
-            Response.SetHeader("Docker-Content-Digest", Digest.ToString());
-            await Response.SendResponse();
-            return;
         }
 
         private async Task<FileStream> CopyToBlobLocked(HttpRequest Request, ContentByteRangeInterval? Interval, BlobUpload UploadRecord, Guid Uuid)
